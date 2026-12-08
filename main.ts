@@ -16,6 +16,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+const referencePrice = 59.87; // 8 Dec 14:29 UTC, Binance SOL/USDT
 const todayLow = 58.68; // 8 Dec intraday low, the level that cracks
 const failedBounceHigh = 62.23; // 8 Dec high, below Dec 7's 62.97
 const capitulationLow = 53.02; // Dec 5 flush low, the sweep's magnet
@@ -28,6 +29,16 @@ const line =
   `$${todayLow.toFixed(2)} after SOL's failed ` +
   `$${failedBounceHigh.toFixed(2)} bounce; stops sweep toward ` +
   `Dec 5's $${capitulationLow.toFixed(2)} capitulation low.`;
+
+// Sanity: a bold call, but not a fantasy — between the capitulation
+// low and today's low, roughly 8% under the reference price.
+if (!(capitulationLow < callLow && callLow < todayLow)) {
+  throw new Error(`call ${callLow} outside the swept range`);
+}
+console.log(
+  `reference $${referencePrice}, call $${callLow.toFixed(2)} ` +
+    `(${(((callLow - referencePrice) / referencePrice) * 100).toFixed(1)}%)`,
+);
 
 if (line.length < 1 || line.length > 180) {
   throw new Error(`entry line is ${line.length} chars, gate is 1-180`);
